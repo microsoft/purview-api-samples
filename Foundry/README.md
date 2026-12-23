@@ -84,18 +84,26 @@ cd "<path-to-repo>\Foundry"
 .\EnableFoundryPurview.ps1
 ```
 
+For a status-only assessment, run the script with `-ReportOnly`. This does not bypass Azure RBAC or sign-in requirements. Review the scope and any query errors before using the report as compliance evidence. The existing subscription enumeration does not follow the ARM list API's `nextLink`; environments with paginated results may have incomplete coverage. See [Subscriptions - List](https://learn.microsoft.com/rest/api/resources/subscriptions/list).
+
+The report-only control-flow regression check can be run offline from the repository root using `pwsh ./Foundry/tests/ReportOnly.Tests.ps1`. It uses fictional subscriptions and does not contact Azure.
+
 #### Optional Parameters
 
 | Parameter | Description |
 |-----------|-------------|
 | `-Output <directory>` | Write detailed results to a timestamped text file in the specified directory. If omitted and the subscription count exceeds 50, a results file is automatically created in the current directory to avoid flooding the terminal. |
 | `-FilterOpenAiSubscriptions` | Only process subscriptions that contain Azure OpenAI resources (`Microsoft.CognitiveServices/accounts` with `kind eq 'OpenAI'`). Subscriptions without OpenAI resources are excluded before any Purview checks. |
+| `-ReportOnly` | Collect and return subscription status, including any query errors, then exit without displaying the policy-change menu or sending any policy updates. Authentication is still interactive. |
 
 **Examples:**
 
 ```powershell
 # Default — check all subscriptions
 .\EnableFoundryPurview.ps1
+
+# Audit only — check status without offering policy changes
+.\EnableFoundryPurview.ps1 -ReportOnly
 
 # Only subscriptions with OpenAI resources
 .\EnableFoundryPurview.ps1 -FilterOpenAiSubscriptions
@@ -130,6 +138,8 @@ Enabled: 1 | Disabled: 1 | Errors: 1
 ```
 
 ### Step 6 — Choose an Action
+
+With `-ReportOnly`, the script exits after reporting status and skips this entire step. In the default interactive mode, review the listed subscriptions before choosing any change; choose `Q` to leave policies unchanged.
 
 ```
 --- Options ---

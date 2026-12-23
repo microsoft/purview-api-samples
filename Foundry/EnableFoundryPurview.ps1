@@ -5,7 +5,9 @@ param(
     [Parameter(Mandatory = $false)]
     [string]$Output,
 
-    [switch]$FilterOpenAiSubscriptions
+    [switch]$FilterOpenAiSubscriptions,
+
+    [switch]$ReportOnly
 )
 
 $ArmApiVersion = "2025-04-01"
@@ -304,6 +306,16 @@ Write-Host "Enabled: $enabledCount | Disabled: $disabledCount | Errors: $errorCo
 if ($OutputFilePath) {
     Write-Output-Line "`n--- Summary ---" $OutputFilePath
     Write-Output-Line "Enabled: $enabledCount | Disabled: $disabledCount | Errors: $errorCount" $OutputFilePath
+}
+
+# Audit mode returns the collected status without offering policy changes.
+if ($ReportOnly) {
+    Write-Host "`nReport-only mode. No policy changes were requested." -ForegroundColor Cyan
+    if ($OutputFilePath) {
+        Write-Output-Line "`nReport-only mode. No policy changes were requested." $OutputFilePath
+        Write-Host "Full results saved to: $OutputFilePath" -ForegroundColor Green
+    }
+    return $results
 }
 
 # Get actionable subscriptions
